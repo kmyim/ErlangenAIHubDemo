@@ -1,22 +1,24 @@
 name: tests
 
-on:
+on: 
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
     strategy:
-      matrix:
-        python-version: ["3.14"]
+      matrix: #sets up grid of sitautions
+        os: ["ubuntu-latest", "windows-latest", "macos-latest"]
+        python-version: ["3.12","3.13","3.14"]
+    runs-on: ${{matrix.os}}
     steps:
       - uses: actions/checkout@v5
-        with:
+        with:                     # check out has optional argument of fetch-depth
           fetch-depth: 0          # full history, so diff-cover can see the base branch
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v7 #install uv 
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.python-version }} #which python to use 
       - run: uv sync --locked --dev
       - run: uv run pytest -v --cov=erlangenaihubdemo --cov-report=xml
       - if: github.event_name == 'pull_request'
